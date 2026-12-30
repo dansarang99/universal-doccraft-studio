@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="ko" data-viewer-theme="sepia" data-viewer-layout="single">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Universal DocCraft Studio — 합법·로컬완결 5포맷 동적웹앱·동적PDF·공공한글 변환기</title>
+<style>
+  :root {
+    --navy: #14223B;
+    --navy2: #1E3256;
+    --gold: #C29848;
+    --gold-lt: #F6EFE0;
+    --gov-blue: #103A70;
+    --gov-lt: #EDF3FA;
+    --emerald: #176B4E;
+    --emerald-lt: #E7F5EF;
+    --crimson: #A62626;
+    --crimson-lt: #FDEEEE;
+    --bg: #EEF1F6;
+    --card: #FFFFFF;
+    --ink: #1C232B;
+    --muted: #566374;
+    --line: #D5DCE6;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Top Master Header */
+  .app-header {
+    background: linear-gradient(90deg, #101D33 0%, #1B2E4E 100%);
+    color: #fff;
+    border-bottom: 2.5px solid var(--gold);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .hdr-left { display: flex; align-items: center; gap: 12px; }
+  .logo-badge {
+    background: var(--gold); color: var(--navy); font-weight: 900; font-size: 11px;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.6px;
+  }
+  .hdr-title { margin: 0; font-size: 16px; font-weight: 800; }
+  .hdr-sub { font-size: 11.5px; color: #C5D2E6; margin-top: 2px; }
+  .shield-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .shield {
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(194,152,72,0.55); color: #F5E6C4;
+  }
+  .shield.ok { background: rgba(23,107,78,0.35); border-color: #4FD1A5; color: #D1FAE5; }
+
+  /* Top Common Input & Legal Gate Bar */
+  .command-deck {
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 20px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .drop-zone {
+    border: 2px dashed var(--gold);
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #FBF8F2 0%, #F4F7FB 100%);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .drop-zone.dragover { border-color: var(--emerald); background: var(--emerald-lt); transform: scale(1.005); }
+  .drop-text strong { display: block; font-size: 13.5px; color: var(--navy); margin-bottom: 3px; }
+  .drop-text span { font-size: 11.5px; color: var(--muted); }
+  .drop-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .legal-gate {
+    background: #F8FAFC;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legal-gate.accepted { border-color: var(--emerald); background: var(--emerald-lt); }
+  .consent-label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 11.8px; line-height: 1.45; }
+  .consent-label input { margin-top: 3px; transform: scale(1.2); accent-color: var(--emerald); }
+  .gate-status-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 2px 8px; border-radius: 99px; font-weight: 700; font-size: 10.5px; }
+  .pill.clean { background: var(--emerald); color: #fff; }
+  .pill.blocked { background: var(--crimson); color: #fff; }
+  .pill.wait { background: #CBD5E1; color: #1E293B; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--gold); filter: brightness(0.97); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-navy { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+  .btn-gov { background: var(--gov-blue); color: #fff; border-color: var(--gov-blue); }
+  .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .btn-crimson { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+  .btn-sm { padding: 4px 8px; font-size: 11.2px; }
+
+  /* KOGL Type 2/3/4 Regulation Rejection Modal & Sheet Notice */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+    z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .reject-modal {
+    width: 100%; max-width: 620px; background: #fff; border-radius: 12px;
+    border: 2.5px solid var(--crimson); box-shadow: 0 24px 60px rgba(0,0,0,0.45); overflow: hidden;
+  }
+  .reject-modal-head {
+    background: var(--crimson); color: #fff; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .reject-modal-head h2 { margin: 0; font-size: 15.5px; }
+  .reject-modal-body { padding: 18px 20px; font-size: 13px; line-height: 1.65; }
+  .reject-law-box {
+    background: var(--crimson-lt); border-left: 4px solid var(--crimson);
+    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 12.2px;
+  }
+  .reject-allow-box {
+    background: var(--emerald-lt); border-left: 4px solid var(--emerald);
+    padding: 9px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 12px;
+  }
+  .reject-modal-foot {
+    padding: 12px 20px; background: #F8FAFC; border-top: 1px solid var(--line);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  /* Policy Standard Review & Approval Modal */
+  .policy-modal {
+    width: 100%; max-width: 780px; max-height: 88vh; background: #fff; border-radius: 12px;
+    border: 2.5px solid var(--navy); box-shadow: 0 24px 64px rgba(0,0,0,0.48);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .policy-modal-head {
+    background: linear-gradient(90deg, #101D33 0%, #1B2E4E 100%); color: #fff;
+    padding: 14px 20px; border-bottom: 2px solid var(--gold);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .policy-modal-head h2 { margin: 0; font-size: 16px; color: #F5E6C4; }
+  .policy-modal-body {
+    padding: 16px 20px; overflow-y: auto; font-size: 12.6px; line-height: 1.6;
+  }
+  .policy-sec-title {
+    font-size: 13.5px; font-weight: 800; color: var(--navy); margin: 12px 0 6px;
+    border-left: 4px solid var(--gold); padding-left: 8px;
+  }
+  .policy-sec-title:first-child { margin-top: 0; }
+  .policy-tbl {
+    width: 100%; border-collapse: collapse; font-size: 11.8px; margin-bottom: 10px;
+  }
+  .policy-tbl th, .policy-tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .policy-tbl th { background: var(--navy); color: #fff; font-weight: 700; }
+  .policy-tbl tr.row-ok { background: #EFFAF4; }
+  .policy-tbl tr.row-cond { background: #FFFBEB; }
+  .policy-tbl tr.row-no { background: #FFF5F5; }
+  .policy-pledge-box {
+    background: #F8FAFC; border: 1.5px solid var(--navy); border-radius: 8px;
+    padding: 11px 14px; margin-top: 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .policy-pledge-box label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: 12px; }
+  .policy-pledge-box input { margin-top: 3px; accent-color: var(--emerald); transform: scale(1.15); }
+  .policy-modal-foot {
+    padding: 12px 20px; background: #F1F5F9; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .cover-policy-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(90deg, #FFFBF0 0%, #EDF3FA 100%);
+    border: 1.5px solid var(--gold); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px;
+  }
+  .cover-policy-cta strong { font-size: 12.2px; color: var(--navy); }
+  .approval-stamp {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    background: #E2E8F0; color: #334155;
+  }
+  .approval-stamp.approved { background: var(--emerald); color: #fff; }
+  .kogl-ref-tbl {
+    width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px;
+  }
+  .kogl-ref-tbl th, .kogl-ref-tbl td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+  .kogl-ref-tbl th { background: var(--navy); color: #fff; }
+  .kogl-ref-tbl tr.deny { background: #FFF5F5; color: #8B1D1D; font-weight: 700; }
+  .kogl-ref-tbl tr.allow { background: #EFFAF4; color: #14533C; font-weight: 700; }
+  .sheet-reject-notice {
+    border: 2.5px solid var(--crimson); background: #FFF7F7; border-radius: 8px;
+    padding: 22px 24px; font-family: "Malgun Gothic", sans-serif; color: #1E242B;
+  }
+  .sheet-reject-notice h2 { margin: 0 0 10px; color: var(--crimson); font-size: 18px; }
+
+  /* Alert Banner for DRM Block or Info */
+  .toast-bar {
+    display: none;
+    margin: 10px 20px 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toast-bar.show { display: flex; }
+  .toast-bar.error { background: var(--crimson-lt); border: 1.5px solid var(--crimson); color: var(--crimson); }
+  .toast-bar.ok { background: var(--emerald-lt); border: 1.5px solid var(--emerald); color: var(--emerald); }
+
+  /* Dual-Display Workspace (Left: Direct Preview & Export | Right: Craft Editor & Dynamic PDF Studio) */
+  .dual-workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px;
+    padding: 14px 20px 18px;
+    min-height: 0;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 640px;
+    box-shadow: 0 6px 20px rgba(20, 34, 59, 0.06);
+  }
+  .panel:fullscreen { border-radius: 0; height: 100vh; }
+  .panel-head {
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--line);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .panel-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: var(--navy); }
+  .mode-chip { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 4px; color: #fff; background: var(--navy); }
+  .mode-chip.craft { background: var(--gov-blue); }
+  .panel-tools { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+  /* Export Action Ribbon inside Direct Panel */
+  .export-ribbon {
+    background: #14223B;
+    padding: 8px 12px;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .export-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Left Direct Live Reader Viewport */
+  .reader-stage {
+    flex: 1;
+    background: #E5DED1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  html[data-viewer-theme="light"] .reader-stage { background: #E9EEF5; }
+  html[data-viewer-theme="dark"] .reader-stage { background: #0E141E; }
+  html[data-viewer-theme="gonggong"] .reader-stage { background: #DCE5F0; }
+
+  .book-sheet {
+    width: 100%;
+    max-width: 760px;
+    background: #FBF8F1;
+    color: #1F252C;
+    border: 1px solid #D8CFC0;
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+    padding: 28px 34px;
+    font-family: "HCR Batang", "Batang", Georgia, serif;
+    font-size: var(--v-size, 14px);
+    line-height: 1.72;
+    min-height: 490px;
+  }
+  html[data-viewer-layout="spread"] .book-sheet {
+    max-width: 100%;
+    column-count: 2;
+    column-gap: 34px;
+    column-rule: 1px solid #D8CFC0;
+  }
+  html[data-viewer-theme="light"] .book-sheet { background: #FFFFFF; border-color: #D5DCE6; }
+  html[data-viewer-theme="dark"] .book-sheet { background: #18212E; color: #E8EEF6; border-color: #2E3D54; }
+  html[data-viewer-theme="gonggong"] .book-sheet {
+    background: #FFFFFF; color: #111111; border: 2px solid #103A70; border-radius: 2px;
+    font-family: "HCR Batang", "Batang", "Malgun Gothic", serif;
+  }
+  .sheet-title-banner {
+    background: #14223B; color: #fff; padding: 14px 18px; border-radius: 6px;
+    border-bottom: 3px solid var(--gold); margin-bottom: 16px; column-span: all;
+  }
+  html[data-viewer-theme="gonggong"] .sheet-title-banner {
+    background: #EDF3FA; color: #103A70; border: 1.5px solid #103A70; border-left: 6px solid #103A70; border-radius: 0;
+  }
+  .sheet-title-banner h2 { margin: 0 0 4px; font-size: 18px; }
+  .sheet-title-banner small { font-family: "Malgun Gothic", sans-serif; font-size: 11.5px; opacity: 0.88; }
+  .gov-meta-tbl {
+    width: 100%; border-collapse: collapse; margin-bottom: 14px; font-family: "Malgun Gothic", sans-serif; font-size: 11.5px; column-span: all;
+  }
+  .gov-meta-tbl th, .gov-meta-tbl td { border: 1px solid #103A70; padding: 5px 8px; }
+  .gov-meta-tbl th { background: #103A70; color: #fff; width: 16%; text-align: center; }
+  .sheet-h1 { font-size: 16.5px; color: var(--navy); border-bottom: 1.5px solid var(--gold); padding-bottom: 5px; margin: 14px 0 10px; }
+  html[data-viewer-theme="dark"] .sheet-h1 { color: #E8C77B; }
+  html[data-viewer-theme="gonggong"] .sheet-h1 {
+    font-family: "Malgun Gothic", sans-serif; background: #EDF3FA; color: #103A70;
+    border: 1px solid #103A70; border-left: 4px solid #103A70; padding: 5px 10px; font-size: 14px;
+  }
+  .sheet-h2 { font-family: "Malgun Gothic", sans-serif; font-size: 13.5px; color: var(--gov-blue); margin: 10px 0 6px; font-weight: 800; }
+  html[data-viewer-theme="dark"] .sheet-h2 { color: #93C5FD; }
+  .sheet-p { margin: 0 0 9px; text-align: justify; }
+  .sheet-bul { margin: 0 0 6px 14px; text-indent: -12px; }
+  .sheet-quote { background: rgba(194,152,72,0.12); border-left: 3.5px solid var(--gold); padding: 8px 12px; margin: 10px 0; font-size: 0.94em; }
+  .sheet-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-family: "Malgun Gothic", sans-serif; font-size: 11.5px; }
+  .sheet-tbl th, .sheet-tbl td { border: 1px solid #B8C4D4; padding: 5px 7px; text-align: left; }
+  .sheet-tbl th { background: #14223B; color: #fff; }
+  html[data-viewer-theme="gonggong"] .sheet-tbl th { background: #103A70; }
+  .sheet-seal {
+    column-span: all; margin-top: 18px; padding-top: 10px; border-top: 1px dashed #94A3B8;
+    font-family: "Malgun Gothic", sans-serif; font-size: 11px; color: #64748B; display: flex; justify-content: space-between;
+  }
+
+  .reader-nav {
+    border-top: 1px solid var(--line);
+    padding: 8px 14px;
+    background: #F8FAFC;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  /* Right Craft Panel */
+  .craft-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .craft-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 13px;
+    background: #FAFBFD;
+  }
+  .craft-card h3 { margin: 0 0 8px; font-size: 12.8px; color: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px;
+    font-family: inherit; font-size: 12px; background: #fff; color: var(--ink);
+  }
+  .ch-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+  .ch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 9px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; cursor: pointer;
+  }
+  .ch-row.active { border-color: var(--gold); background: var(--gold-lt); font-weight: 700; }
+  .cli-box {
+    background: #0F172A; color: #E2E8F0; border-radius: 6px; padding: 9px 11px;
+    font-family: "D2Coding", Consolas, monospace; font-size: 10.8px; line-height: 1.5;
+    overflow-x: auto; white-space: pre-wrap; word-break: break-all;
+  }
+  .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kpi-mini { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-align: center; }
+  .kpi-mini span { display: block; font-size: 10px; color: var(--muted); }
+  .kpi-mini strong { font-size: 12.5px; color: var(--navy); }
+
+  @media (max-width: 1060px) {
+    .command-deck, .dual-workspace { grid-template-columns: 1fr; }
+    .panel { min-height: 520px; }
+  }
+  @media print {
+    .app-header, .command-deck, .toast-bar, #panelCraft, .panel-head, .export-ribbon, .reader-nav { display: none !important; }
+    .dual-workspace { display: block; padding: 0; }
+    .panel { border: none; box-shadow: none; }
+    .reader-stage { background: #fff !important; padding: 0; }
+    .book-sheet { box-shadow: none; border: none; max-width: 100%; column-count: 1 !important; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="hdr-left">
+    <span class="logo-badge">DOCCRAFT STUDIO</span>
+    <div>
+      <h1 class="hdr-title">합법·로컬완결 5포맷 통합 변환 스튜디오 (동적웹앱 · 동적PDF · 공공한글)</h1>
+      <div class="hdr-sub">PDF · HWP/HWPX · PPTX · DOCX · Markdown → 전자책 HTML · EPUB 3.0 · 공공한글(.hwpx) · 동적 PDF</div>
+    </div>
+  </div>
+  <div class="shield-badges">
+    <span class="shield ok">✓ 서버전송 0B (100% 로컬)</span>
+    <span class="shield ok">✓ DRM·암호화 자동차단</span>
+    <span class="shield ok">✓ 공공누리 2·3·4유형 자동거절</span>
+    <span class="shield">사적이용·정당권한 전용</span>
+    <span class="shield">Permissive $0 · CDN 0건</span>
+  </div>
+</header>
+
+<section class="command-deck">
+  <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="문서 파일 업로드 영역">
+    <div class="drop-text">
+      <strong>여기에 비보호(DRM-Free) 문서를 끌어다 놓거나 클릭하여 선택하세요</strong>
+      <span>지원 포맷: <b>.pdf · .hwpx · .hwp · .pptx · .docx · .md · .txt</b> (파일은 브라우저 메모리에서만 처리됩니다)</span>
+    </div>
+    <div class="drop-actions">
+      <input type="file" id="fileInput" accept=".pdf,.hwpx,.hwp,.pptx,.docx,.md,.markdown,.txt" style="display:none;" />
+      <button type="button" class="btn btn-navy" id="btnPickFile">파일 선택</button>
+      <button type="button" class="btn btn-gold" id="btnSampleEditorial">샘플: 에디토리얼</button>
+      <button type="button" class="btn btn-gov" id="btnSampleGov">샘플: 공공한글(1유형)</button>
+      <button type="button" class="btn btn-crimson" id="btnTestKogl4">거절 시연: 공공누리 4유형</button>
+    </div>
+  </div>
+
+  <div class="legal-gate" id="legalGateBox">
+    <div class="cover-policy-cta">
+      <div>
+        <strong>📋 합법 문서 변환 · 공공누리 1~4유형 명확 기준서</strong><br/>
+        <span style="font-size:11px;color:var(--muted);">변환 시작 전 표지 버튼을 눌러 허용·거절 기준을 확인하고 승인하세요.</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="approvalStamp" class="approval-stamp">미승인</span>
+        <button type="button" class="btn btn-navy btn-sm" id="btnOpenPolicyCover">기준 확인 및 승인</button>
+      </div>
+    </div>
+    <label class="consent-label">
+      <input type="checkbox" id="chkLegalConsent" />
+      <span><strong>[승인 상태]</strong> 명확 기준서를 확인하였으며, <b>비보호(DRM-Free)·공공누리 2·3·4유형 미해당</b> 및 <b>사적이용·무단재배포 금지</b> 원칙에 동의·승인합니다.</span>
+    </label>
+    <div class="gate-status-row">
+      <span>DRM 스캔: <span id="drmBadge" class="pill wait">대기 중</span></span>
+      <span>공공누리 검사: <span id="koglBadge" class="pill wait">대기 중</span></span>
+      <span>업로드: <strong style="color:var(--emerald);">0 bytes</strong></span>
+      <span>ID: <strong>01865657</strong></span>
+    </div>
+  </div>
+</section>
+
+<div class="toast-bar" id="toastBar">
+  <span id="toastMsg"></span>
+  <button type="button" class="btn btn-sm" id="btnCloseToast">닫기</button>
+</div>
+
+<main class="dual-workspace">
+  <!-- LEFT PANEL: DIRECT (INSTANT PREVIEW & 1-CLICK MULTI-FORMAT EXPORT) -->
+  <section class="panel" id="panelDirect">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="mode-chip">DIRECT</span>
+        <span>실시간 전자책 · 공공한글 프리뷰 &amp; 원클릭 출고</span>
+      </div>
+      <div class="panel-tools">
+        <select id="selTheme" class="btn btn-sm" aria-label="뷰어 테마">
+          <option value="sepia">테마: 에디토리얼 세피아</option>
+          <option value="gonggong">테마: 공공한글 행정표준</option>
+          <option value="light">테마: 갤러리 라이트</option>
+          <option value="dark">테마: 야간 다크</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="btnToggleSpread">단면/양면</button>
+        <button type="button" class="btn btn-sm" id="btnFontMinus">A-</button>
+        <button type="button" class="btn btn-sm" id="btnFontPlus">A+</button>
+        <button type="button" class="btn btn-sm" id="btnFsDirect">⛶ 전체화면</button>
+      </div>
+    </div>
+
+    <div class="export-ribbon">
+      <div class="export-group">
+        <button type="button" class="btn btn-gold btn-sm" id="btnDlHtml" disabled>⬇ 동적 전자책 HTML</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="btnDlEpub" disabled>⬇ 표준 EPUB 3.0</button>
+        <button type="button" class="btn btn-gov btn-sm" id="btnDlHwpx" disabled>⬇ 공공한글 (.hwpx)</button>
+        <button type="button" class="btn btn-sm" id="btnPrintPdf" disabled>🖨 동적 PDF 인쇄/저장</button>
+      </div>
+      <span id="exportHint" style="color:#CBD5E1;font-size:11px;">상단 법적 동의 체크 시 출고 활성화</span>
+    </div>
+
+    <div class="reader-stage" id="readerStage">
+      <article class="book-sheet" id="bookSheet"></article>
+    </div>
+
+    <div class="reader-nav">
+      <div>
+        <button type="button" class="btn btn-sm" id="btnChPrev">◀ 이전 장</button>
+        <button type="button" class="btn btn-sm" id="btnChNext">다음 장 ▶</button>
+        <button type="button" class="btn btn-sm" id="btnBmToggle">☆ 북마크</button>
+      </div>
+      <span id="chPager"><strong>1 / 1</strong> 장</span>
+      <input type="text" id="searchInput" placeholder="본문 키워드 검색..." style="padding:4px 8px;border:1px solid var(--line);border-radius:5px;font-size:11.5px;width:155px;" />
+    </div>
+  </section>
+
+  <!-- RIGHT PANEL: CRAFT (FINE CONTROL, STRUCTURE EDITOR, DYNAMIC PDF / ACROFORM STUDIO) -->
+  <section class="panel" id="panelCraft">
+    <div class="panel-head">
+      <div class="panel-title">
+        <span class="mode-chip craft">CRAFT</span>
+        <span>장인 정밀 조판 · 공공한글 · AcroForm 동적 PDF 스튜디오</span>
+      </div>
+      <div class="panel-tools">
+        <button type="button" class="btn btn-sm" id="btnFsCraft">⛶ 전체화면</button>
+      </div>
+    </div>
+
+    <div class="craft-body">
+      <div class="kpi-strip">
+        <div class="kpi-mini"><span>입력 포맷</span><strong id="kpiFmt">SAMPLE</strong></div>
+        <div class="kpi-mini"><span>챕터 수</span><strong id="kpiCh">0개</strong></div>
+        <div class="kpi-mini"><span>추출 글자</span><strong id="kpiChars">0자</strong></div>
+        <div class="kpi-mini"><span>북마크</span><strong id="kpiBm">0건</strong></div>
+      </div>
+
+      <div class="craft-card" style="border-color:#D97706;background:#FFFDF7;">
+        <h3 style="color:#9B2C2C;">
+          <span>0. 공공누리(KOGL) 2·3·4유형 자동 거절 규정 게이트 (강제 적용)</span>
+          <span class="pill blocked">2·3·4유형 원천차단</span>
+        </h3>
+        <table class="kogl-ref-tbl">
+          <thead><tr><th>유형</th><th>조건</th><th>시스템 판정</th><th>적용 법적 근거</th></tr></thead>
+          <tbody>
+            <tr class="allow"><td>제1유형</td><td>출처표시</td><td>✓ 전환 허용</td><td>저작권법 제24조의2 (출처표시 필수)</td></tr>
+            <tr class="deny"><td>제2유형</td><td>출처표시 + 상업이용 금지</td><td>⛔ 자동 거절</td><td>공공저작물 이용지침 제2유형 (영리 오남용 차단)</td></tr>
+            <tr class="deny"><td>제3유형</td><td>출처표시 + 변경 금지</td><td>⛔ 자동 거절</td><td>공공저작물 이용지침 제3유형 (변경·리메이크 금지)</td></tr>
+            <tr class="deny"><td>제4유형</td><td>출처표시 + 상업·변경 금지</td><td>⛔ 자동 거절</td><td>공공저작물 이용지침 제4유형 (상업·변경 전면 금지)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="craft-card">
+        <h3>1. 문서 메타데이터 &amp; 공공한글 공문 헤더 설정</h3>
+        <div class="form-grid">
+          <div class="field"><label for="metaTitle">문서 제목</label><input id="metaTitle" type="text" /></div>
+          <div class="field"><label for="metaAuthor">작성자 / 공식 ID</label><input id="metaAuthor" type="text" value="작성자 (공식 ID: 01865657)" /></div>
+          <div class="field"><label for="metaAgency">기관명 / 출처 표시</label><input id="metaAgency" type="text" value="TigerSYSTEM · 사적 이용 및 내부 보고 전용" /></div>
+          <div class="field"><label for="metaDocNo">공문 문서번호</label><input id="metaDocNo" type="text" value="DOCCRAFT-20261230-01" /></div>
+        </div>
+      </div>
+
+      <div class="craft-card">
+        <h3>
+          <span>2. 챕터 목차 구조 (클릭 이동 · 추가/편집)</span>
+          <button type="button" class="btn btn-sm btn-navy" id="btnAddChapter">+ 챕터 추가</button>
+        </h3>
+        <div class="ch-list" id="chapterList"></div>
+      </div>
+
+      <div class="craft-card">
+        <h3>3. 현재 선택 챕터 실시간 편집 (에디토리얼 / 공공한글 개조식 자동 반영)</h3>
+        <div class="field" style="margin-bottom:7px;">
+          <label for="editChTitle">챕터 제목</label>
+          <input id="editChTitle" type="text" />
+        </div>
+        <div class="field">
+          <label for="editChBody">본문 (줄 앞 <code>## </code> 소제목, <code>- </code> 개조식 ○/―, <code>&gt; </code> ※ 참고박스)</label>
+          <textarea id="editChBody" rows="6"></textarea>
+        </div>
+      </div>
+
+      <div class="craft-card">
+        <h3>
+          <span>4. 로컬 장인 엔진(AcroForm + 100+ GoTo 동적 PDF · HWPX) 원커맨드</span>
+          <button type="button" class="btn btn-sm btn-gold" id="btnCopyCli">명령어 복사</button>
+        </h3>
+        <div class="cli-box" id="cliPreview"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Official Legal & KOGL Standards Review & Approval Modal -->
+<div class="modal-backdrop" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+  <div class="policy-modal">
+    <div class="policy-modal-head">
+      <h2 id="policyModalTitle">📋 DocCraft Studio 합법 문서 변환 · 이용 명확 기준서 (확인 및 승인)</h2>
+      <button type="button" class="btn btn-sm" id="btnClosePolicyX">닫기</button>
+    </div>
+    <div class="policy-modal-body">
+      <div class="policy-sec-title">1. 문서 출처별 허용 / 조건부 허용 / 원천 거절 기준</div>
+      <table class="policy-tbl">
+        <thead><tr><th style="width:15%;">판정 등급</th><th style="width:33%;">대상 문서 유형</th><th style="width:24%;">사적 변환·열람</th><th style="width:28%;">재배포·공개·판매</th></tr></thead>
+        <tbody>
+          <tr class="row-ok">
+            <td><strong style="color:#14533C;">🟢 전면 허용</strong></td>
+            <td>① 특허청(KIPRIS) 공보·법령·판례 (저작권법 제7조)<br/>② 공공누리 <b>제1유형(출처표시)</b> · 공공데이터(제한없음)<br/>③ 도서관 <b>저작권 만료 고전(사후 70년↑)</b> · CC0/CC-BY<br/>④ 본인 직접 작성 저작물</td>
+            <td><b>가능</b> (출처표시 준수)</td>
+            <td><b>가능</b> (출처표시 준수)</td>
+          </tr>
+          <tr class="row-cond">
+            <td><strong style="color:#92400E;">🟡 사적이용 한정</strong></td>
+            <td>① 본인이 정식 구입·보유한 <b>비보호(DRM-Free)</b> PDF·문서<br/>② 저작권이 살아있는 도서관 일반 도서·학술논문 PDF</td>
+            <td><b>본인 혼자 열람·학습만 가능</b> (저작권법 제30조)</td>
+            <td><strong style="color:#A62626;">⛔ 절대 불가</strong> (유료 판매 및 무료 공유·배포 모두 금지)</td>
+          </tr>
+          <tr class="row-no">
+            <td><strong style="color:#A62626;">🔴 원천 거절</strong></td>
+            <td>① <b>DRM·암호화 잠금 파일</b> (PDF /Encrypt, EncryptedPackage 등)<br/>② <b>공공누리 제2유형</b>(상업금지)·<b>제3유형</b>(변경금지)·<b>제4유형</b>(상업·변경금지) 및 CC BY-NC/ND<br/>③ 인터넷 불법 스캔·무단 유통 상업 도서</td>
+            <td><strong style="color:#A62626;">⛔ 시스템 자동 차단·거절</strong> (저작권법 제24조의2 · 제104조의2)</td>
+            <td><strong style="color:#A62626;">⛔ 절대 불가</strong> (형사·민사 책임)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="policy-sec-title">2. 웹앱(빈 도구)과 변환 결과물의 저작권 경계 기준</div>
+      <table class="policy-tbl">
+        <tbody>
+          <tr><th style="width:26%;">웹앱 소프트웨어 자체</th><td>콘텐츠가 없는 순수 변환 도구(빈 그릇)의 저작권은 개발자(배포자)에게 귀속되며, Permissive $0 오픈소스 규격으로 <b>무료 배포·재배포·확산이 자유롭게 허용</b>됩니다.</td></tr>
+          <tr><th>변환된 문서 결과물</th><td>변환된 HTML·EPUB·HWPX·동적PDF의 저작권은 <b>원본 문서의 권리 조건을 그대로 승계</b>합니다. 타인 저작물을 변환한 결과물은 무단 판매·무료 재배포할 수 없습니다.</td></tr>
+          <tr><th>5대 시스템 강제 보호</th><td>① 외부 서버 전송 <b>0 bytes</b>(100% 로컬 처리) ② DRM 자동 차단 ③ 공공누리 2·3·4유형 규정 제시·자동 거절 ④ 기준서 확인 후 승인 게이트 ⑤ 전 출력물 사적이용/출처표시 판권 자동 봉인</td></tr>
+        </tbody>
+      </table>
+
+      <div class="policy-pledge-box">
+        <strong style="font-size:12.5px;color:var(--navy);">3. 이용자 필수 확인 및 승인 서약 (3항목 모두 체크 시 승인 가능)</strong>
+        <label><input type="checkbox" class="pledge-chk" id="plg1" /><span><b>[필수 1]</b> 본인은 비보호(DRM-Free) 합법 문서만 투입하며, 암호화·DRM 해제 시도를 하지 않습니다.</span></label>
+        <label><input type="checkbox" class="pledge-chk" id="plg2" /><span><b>[필수 2]</b> 공공누리 제2·3·4유형(상업이용 금지·변경 금지) 및 CC-NC/ND 문서는 전환 거절 대상임을 이해하고 준수합니다.</span></label>
+        <label><input type="checkbox" class="pledge-chk" id="plg3" /><span><b>[필수 3]</b> 타인의 저작권이 있는 문서를 변환한 결과물은 사적 이용 범위에서만 활용하며, 무단 판매·무료 재배포하지 않습니다.</span></label>
+      </div>
+    </div>
+    <div class="policy-modal-foot">
+      <button type="button" class="btn btn-sm" id="btnPledgeAll">3항목 일괄 확인 체크</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="btnCancelPolicy">취소</button>
+        <button type="button" class="btn btn-emerald" id="btnApprovePolicy" disabled>✓ 기준 확인 완료 및 승인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KOGL Type 2 / 3 / 4 Explicit Regulation Rejection Modal -->
+<div class="modal-backdrop" id="koglModal" role="dialog" aria-modal="true" aria-labelledby="koglModalTitle">
+  <div class="reject-modal">
+    <div class="reject-modal-head">
+      <h2 id="koglModalTitle">⛔ 전환 작업 거절 — 공공누리 제한 유형 탐지</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseKoglX">닫기</button>
+    </div>
+    <div class="reject-modal-body" id="koglModalBody"></div>
+    <div class="reject-modal-foot">
+      <button type="button" class="btn btn-gold" id="btnKoglRestore">허용 샘플(제1유형)로 복귀</button>
+      <button type="button" class="btn btn-navy" id="btnCloseKoglOk">규정 확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var SAMPLE_EDITORIAL = {
+    sourceExt: "MARKDOWN",
+    sourceFile: "sample_editorial_curatorial.md",
+    title: "365일 세계 미술관 도슨트 투어 — 사적 연구 요약본",
+    author: "연구자 (공식 ID: 01865657)",
+    agency: "TigerSYSTEM · DocCraft Studio (사적 이용 전용)",
+    docNo: "DOCCRAFT-20261230-01",
+    chapters: [
+      {
+        title: "01. 합법 로컬 변환 스튜디오 개요",
+        lines: [
+          "## 핵심 아키텍처 및 법적 안전장치",
+          "본 문서는 사용자가 정당하게 보유한 비보호(DRM-Free) 문서를 외부 서버 전송 없이 브라우저 메모리에서만 안전하게 변환하는 DocCraft Studio의 실시간 시연 샘플입니다.",
+          "- 서버 전송 0바이트: 업로드한 PDF·HWPX·PPTX·DOCX·Markdown 파일은 사용자 PC 밖으로 나가지 않습니다.",
+          "- DRM/암호화 파일 원천 차단: 암호화 플래그가 감지되면 저작권법 제104조의2 준수를 위해 변환을 즉시 거부합니다.",
+          "> 사적 이용 복제 및 정당한 권한 범위 내에서만 활용해야 하며, 타인 저작물의 무단 판매·재배포를 금지합니다."
+        ]
+      },
+      {
+        title: "02. 5대 포맷 통합 파싱 및 4종 고급 출고",
+        lines: [
+          "## 입력 지원 (Permissive $0 Clean-Room)",
+          "- PDF(텍스트 레이어), HWPX(KS X 6101 OWPML), HWP(OLE2), PPTX(슬라이드), DOCX(워드), Markdown(.md) 전 5대 포맷을 지원합니다.",
+          "## 출력 지원",
+          "- 동적 전자책 HTML(외부 CDN 0건), 표준 EPUB 3.0(.epub), 대한민국 행정표준 공공한글(.hwpx), 에디토리얼·공공한글 동적 인터랙티브 PDF(AcroForm+GoTo)."
+        ]
+      },
+      {
+        title: "03. 실전 활용 가이드 (강의·연구·기관 보고)",
+        lines: [
+          "## 수강생·연구자 활용 시나리오",
+          "강의안, 정부 공공누리 보고서, 오픈액세스 논문, 본인 작성 원고를 드래그&드롭하여 1초 만에 모바일 전자책과 공공한글 보고서로 변환할 수 있습니다.",
+          "- 상단 테마 셀렉터에서 '공공한글 행정표준'을 선택하면 즉시 개조식(Ⅰ·□·○·―·※) 공문서 레이아웃으로 전환됩니다."
+        ]
+      }
+    ]
+  };
+
+  var SAMPLE_GOV = {
+    sourceExt: "HWPX",
+    sourceFile: "sample_gonggong_report.hwpx",
+    title: "2026년 합법 AI 문서 자동화 및 전자책·공공한글 변환 추진계획",
+    author: "추진본부장 (공식 ID: 01865657)",
+    agency: "대한민국 행정표준 시범사업단 · DocCraft Studio",
+    docNo: "행자-2026-1230-01",
+    chapters: [
+      {
+        title: "Ⅰ. 추진 배경 및 목적",
+        lines: [
+          "## 디지털 문서 접근성 및 저작권 컴플라이언스 동시 확보",
+          "- 기관·대학·중소기업에서 생산되는 방대한 PDF·HWP·PPT·DOCX 문서는 모바일 가독성이 낮아 전자책(EPUB3)·동적 PDF 재조판 수요가 급증하고 있음",
+          "- 외부 클라우드 업로드 없이 100% 로컬 환경에서 DRM 비보호 문서만 안전하게 변환하는 허용적($0 Permissive) 표준 도구 보급이 필수적임",
+          "> 본 보고서는 대한민국 행정업무 운영 규정 개조식 계층(Ⅰ. → □ → ○ → ― → ※) 및 KS X 6101 HWPX(TreatAsChar=1) 표준을 준수함"
+        ]
+      },
+      {
+        title: "Ⅱ. 4대 법적 안전장치 및 기술 표준",
+        lines: [
+          "## 불법 요소 원천 차단 장치",
+          "- 로컬 메모리 완결 처리(외부 서버 전송·보관 0바이트)로 개인정보 및 저작물 유출 원천 차단",
+          "- PDF /Encrypt, OOXML EncryptedPackage, HWP5 암호화 비트 감지 시 변환 즉시 차단(저작권법 제104조의2 준수)",
+          "- 변환 전 사적 이용·정당한 권한 필수 동의 게이트 및 결과물 무단 재배포 금지 판권 자동 삽입",
+          "## Permissive $0 오픈소스 기술 스택",
+          "- Python stdlib(PSF), pypdf(BSD-3), ReportLab(BSD-3), Clean-Room OWPML/EPUB3 빌더 — GPL/AGPL 본체 혼입 0건"
+        ]
+      },
+      {
+        title: "Ⅲ. 향후 확산 및 교육 적용 계획",
+        lines: [
+          "## 단계별 배포 로드맵",
+          "- 1단계: 단일 HTML 웹앱 무설치 배포(수강생 본인 PC 더블클릭 즉시 실행)",
+          "- 2단계: 공공한글(.hwpx) 및 AcroForm 결재 동적 PDF 일괄 생성 로컬 엔진 연계",
+          "> 기대효과: 외주 전자책 조판 비용 100% 절감 및 저작권 분쟁 위험 0% 달성"
+        ]
+      }
+    ]
+  };
+
+  var state = {
+    doc: JSON.parse(JSON.stringify(SAMPLE_EDITORIAL)),
+    chIdx: 0,
+    theme: "sepia",
+    spread: false,
+    fontSize: 14,
+    bookmarks: [],
+    drmClean: true,
+    koglClean: true,
+    koglRejection: null,
+    consent: false,
+    searchQuery: ""
+  };
+
+  var KOGL_RULES = {
+    "KOGL-4": {
+      code: "KOGL-4",
+      name: "공공누리 제4유형 (출처표시 + 상업적 이용 금지 + 변경 금지)",
+      law: "「저작권법」 제24조의2 및 문화체육관광부 「공공저작물 저작권 관리 및 이용 지침」 공공누리 제4유형",
+      reason: "상업적 이용과 저작물 변경·가공(2차적 저작물 작성·포맷 리메이크)이 모두 엄격히 금지된 자료이므로 전환 작업을 원천 거절합니다."
+    },
+    "KOGL-3": {
+      code: "KOGL-3",
+      name: "공공누리 제3유형 (출처표시 + 변경 금지)",
+      law: "「저작권법」 제24조의2 및 문화체육관광부 「공공저작물 저작권 관리 및 이용 지침」 공공누리 제3유형",
+      reason: "저작물의 내용·형식 변경 및 2차적 저작물 작성(전자책·동적PDF 리메이크 변환)이 금지된 자료이므로 전환 작업을 원천 거절합니다."
+    },
+    "KOGL-2": {
+      code: "KOGL-2",
+      name: "공공누리 제2유형 (출처표시 + 상업적 이용 금지)",
+      law: "「저작권법」 제24조의2 및 문화체육관광부 「공공저작물 저작권 관리 및 이용 지침」 공공누리 제2유형",
+      reason: "상업적 이용이 금지된 자료로서, 영리 오남용 및 무단 확산 리스크를 원천 차단하기 위해 본 시스템은 공공누리 제2유형의 자동 전환을 거절합니다."
+    }
+  };
+
+  function scanKoglLicense(fullText) {
+    var checks = [
+      ["KOGL-4", [/공공누리\s*(?:제\s*)?4\s*유형/i, /KOGL\s*[-]?\s*(?:TYPE\s*)?4\b/i, /상업적\s*이용\s*금지.{0,25}변경\s*금지/i, /변경\s*금지.{0,25}상업적\s*이용\s*금지/i, /CC\s*BY[\s-]*NC[\s-]*ND\b/i]],
+      ["KOGL-3", [/공공누리\s*(?:제\s*)?3\s*유형/i, /KOGL\s*[-]?\s*(?:TYPE\s*)?3\b/i, /출처\s*표시.{0,25}변경\s*금지/i, /CC\s*BY[\s-]*ND\b/i]],
+      ["KOGL-2", [/공공누리\s*(?:제\s*)?2\s*유형/i, /KOGL\s*[-]?\s*(?:TYPE\s*)?2\b/i, /출처\s*표시.{0,25}상업적\s*이용\s*금지/i, /CC\s*BY[\s-]*NC\b/i]]
+    ];
+    for (var i = 0; i < checks.length; i++) {
+      var code = checks[i][0];
+      var pats = checks[i][1];
+      for (var j = 0; j < pats.length; j++) {
+        var m = fullText.match(pats[j]);
+        if (m) {
+          return { allowed: false, rule: KOGL_RULES[code], matched: m[0] };
+        }
+      }
+    }
+    if (/공공누리\s*(?:제\s*)?1\s*유형|KOGL\s*[-]?\s*(?:TYPE\s*)?1\b/i.test(fullText)) {
+      return { allowed: true, type: "KOGL-1", label: "제1유형 (출처표시 · 허용)" };
+    }
+    return { allowed: true, type: "CLEAN", label: "CLEAN (2·3·4유형 없음)" };
+  }
+
+  function showKoglRejection(res, filename) {
+    state.koglClean = false;
+    state.koglRejection = { rule: res.rule, matched: res.matched, filename: filename };
+    var kb = $("koglBadge");
+    kb.className = "pill blocked";
+    kb.textContent = "⛔ " + res.rule.code + " 거절";
+    updateExportButtons();
+
+    var bodyHtml =
+      '<p><strong>대상 파일:</strong> <code>' + escHtml(filename) + '</code></p>' +
+      '<div class="reject-law-box">' +
+      '<strong>탐지 유형:</strong> ' + escHtml(res.rule.name) + '<br/>' +
+      '<strong>적용 규정:</strong> ' + escHtml(res.rule.law) + '<br/>' +
+      '<strong>거절 사유:</strong> ' + escHtml(res.rule.reason) + '<br/>' +
+      '<strong>탐지 구절:</strong> <code>"' + escHtml(res.matched) + '"</code>' +
+      '</div>' +
+      '<div class="reject-allow-box">' +
+      '<strong>✓ 본 시스템에서 허용되는 합법 출처:</strong><br/>' +
+      '① 공공누리 제1유형(출처표시) · ② 특허청 공보/법령/판례(저작권법 제7조) · ③ CC0/CC-BY 오픈액세스 · ④ 본인 저작물 및 비보호 사적 이용 문서' +
+      '</div>';
+    $("koglModalBody").innerHTML = bodyHtml;
+    $("koglModal").classList.add("open");
+    showToast("⛔ [" + res.rule.code + " 전환 거절] " + res.rule.name + " — " + res.rule.law + " 규정에 따라 전환을 중단합니다.", true);
+    renderViewer();
+  }
+
+  function setKoglAllowed(label) {
+    state.koglClean = true;
+    state.koglRejection = null;
+    var kb = $("koglBadge");
+    kb.className = "pill clean";
+    kb.textContent = label || "CLEAN (전환 허용)";
+    updateExportButtons();
+  }
+
+  var $ = function(id) { return document.getElementById(id); };
+
+  function showToast(msg, isErr) {
+    var bar = $("toastBar");
+    $("toastMsg").textContent = msg;
+    bar.className = "toast-bar show " + (isErr ? "error" : "ok");
+  }
+  $("btnCloseToast").addEventListener("click", function() { $("toastBar").className = "toast-bar"; });
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function updateExportButtons() {
+    var ok = state.consent && state.drmClean && state.koglClean;
+    $("btnDlHtml").disabled = !ok;
+    $("btnDlEpub").disabled = !ok;
+    $("btnDlHwpx").disabled = !ok;
+    $("btnPrintPdf").disabled = !ok;
+    $("legalGateBox").classList.toggle("accepted", state.consent);
+    if (!state.drmClean) {
+      $("exportHint").textContent = "⛔ DRM/암호화 파일 감지 — 전환 차단됨 (저작권법 제104조의2)";
+    } else if (!state.koglClean && state.koglRejection) {
+      $("exportHint").textContent = "⛔ " + state.koglRejection.rule.code + " 제한 문서 — 규정 위반으로 전환 거절됨";
+    } else if (!state.consent) {
+      $("exportHint").textContent = "상단 법적 동의 체크 시 출고 활성화";
+    } else {
+      $("exportHint").textContent = "법적 동의 · DRM · 공공누리(KOGL) 검증 완료 — 4종 즉시 출고 가능";
+    }
+  }
+
+  function setDrmStatus(status, label) {
+    state.drmClean = (status === "clean");
+    var b = $("drmBadge");
+    b.className = "pill " + status;
+    b.textContent = label;
+    updateExportButtons();
+  }
+
+  function renderViewer() {
+    if (!state.koglClean && state.koglRejection) {
+      var r = state.koglRejection.rule;
+      $("bookSheet").innerHTML =
+        '<div class="sheet-reject-notice">' +
+        '<h2>⛔ 전환 작업 공식 거절 통지 (' + escHtml(r.code) + ')</h2>' +
+        '<p><strong>대상 파일:</strong> <code>' + escHtml(state.koglRejection.filename) + '</code></p>' +
+        '<p><strong>탐지 유형:</strong> ' + escHtml(r.name) + '</p>' +
+        '<p><strong>근거 규정:</strong> ' + escHtml(r.law) + '</p>' +
+        '<p><strong>거절 사유:</strong> ' + escHtml(r.reason) + '</p>' +
+        '<p><strong>탐지 원문:</strong> <code>"' + escHtml(state.koglRejection.matched) + '"</code></p>' +
+        '<hr style="border:none;border-top:1px dashed #DC2626;margin:14px 0;"/>' +
+        '<p style="font-size:12px;color:#14533C;"><strong>안내:</strong> 공공누리 <b>제1유형(출처표시)</b>, 특허청 공보(제7조), CC0/CC-BY, 또는 본인 작성 비보호 문서를 투입하시면 즉시 정상 변환됩니다.</p>' +
+        '</div>';
+      return;
+    }
+    var doc = state.doc;
+    if (!doc.chapters.length) return;
+    if (state.chIdx >= doc.chapters.length) state.chIdx = doc.chapters.length - 1;
+    if (state.chIdx < 0) state.chIdx = 0;
+
+    var ch = doc.chapters[state.chIdx];
+    var isGov = (state.theme === "gonggong");
+    var roman = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"];
+    var chTitle = ch.title;
+    if (isGov && !/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]/.test(chTitle)) {
+      chTitle = roman[state.chIdx % roman.length] + ". " + chTitle.replace(/^\d+\.\s*/, "");
+    }
+
+    var html = "";
+    html += '<div class="sheet-title-banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+            '<div><h2>' + escHtml(doc.title) + '</h2>' +
+            '<small>' + escHtml(doc.author) + ' · ' + escHtml(doc.agency) + ' · 원본: ' + escHtml(doc.sourceExt) + '</small></div>' +
+            '<button type="button" class="btn btn-gold btn-sm" id="btnOpenPolicyBanner">' + (state.consent ? '✓ 이용 기준 승인됨 (재확인)' : '📋 이용 기준 확인·승인') + '</button></div>';
+
+    if (isGov) {
+      html += '<table class="gov-meta-tbl"><tbody>' +
+              '<tr><th>문서번호</th><td>' + escHtml(doc.docNo) + '</td><th>작성일자</th><td>' + new Date().toISOString().slice(0, 10) + '</td></tr>' +
+              '<tr><th>작성기관</th><td>' + escHtml(doc.agency) + '</td><th>법적규격</th><td>로컬 무전송 · DRM 차단 · 사적이용 전용</td></tr>' +
+              '</tbody></table>';
+    }
+
+    html += '<h3 class="sheet-h1">' + escHtml(chTitle) + '</h3>';
+    var bulIdx = 0;
+    var q = state.searchQuery.trim().toLowerCase();
+
+    function highlight(str) {
+      var safe = escHtml(str);
+      if (!q) return safe;
+      var re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+      return safe.replace(re, '<mark style="background:#FDE047;color:#111;padding:0 2px;">$1</mark>');
+    }
+
+    ch.lines.forEach(function(rawLn) {
+      var s = rawLn.trim();
+      if (!s) return;
+      if (s.indexOf("## ") === 0) {
+        html += '<div class="sheet-h2">' + (isGov ? "□ " : "■ ") + highlight(s.slice(3)) + '</div>';
+        bulIdx = 0;
+      } else if (s.indexOf("- ") === 0 || s.indexOf("• ") === 0) {
+        var sym = isGov ? (bulIdx % 2 === 0 ? "○ " : "― ") : "• ";
+        html += '<p class="sheet-bul">' + sym + highlight(s.slice(2)) + '</p>';
+        bulIdx++;
+      } else if (s.indexOf("> ") === 0) {
+        html += '<div class="sheet-quote">' + (isGov ? "※ " : "") + highlight(s.slice(2)) + '</div>';
+      } else {
+        html += '<p class="sheet-p">' + (isGov ? "○ " : "") + highlight(s) + '</p>';
+      }
+    });
+
+    html += '<div class="sheet-seal"><span>사적 이용·정당 권한 전용 (무단 판매·재배포 금지) · 로컬 처리</span>' +
+            '<span>' + (isGov ? ("- " + (state.chIdx + 1) + " -") : ((state.chIdx + 1) + " / " + doc.chapters.length + " 장")) + '</span></div>';
+
+    $("bookSheet").innerHTML = html;
+    var bannerPolicyBtn = $("btnOpenPolicyBanner");
+    if (bannerPolicyBtn) {
+      bannerPolicyBtn.addEventListener("click", openPolicyModal);
+    }
+    $("chPager").innerHTML = "<strong>" + (state.chIdx + 1) + " / " + doc.chapters.length + "</strong> 장";
+    var isBm = state.bookmarks.indexOf(state.chIdx) !== -1;
+    $("btnBmToggle").textContent = isBm ? "★ 북마크됨" : "☆ 북마크";
+    $("btnChPrev").disabled = state.chIdx <= 0;
+    $("btnChNext").disabled = state.chIdx >= doc.chapters.length - 1;
+  }
+
+  function renderCraftPanel() {
+    var doc = state.doc;
+    $("metaTitle").value = doc.title;
+    $("metaAuthor").value = doc.author;
+    $("metaAgency").value = doc.agency;
+    $("metaDocNo").value = doc.docNo;
+
+    var totalChars = 0;
+    doc.chapters.forEach(function(c) {
+      totalChars += c.title.length;
+      c.lines.forEach(function(l) { totalChars += l.length; });
+    });
+    $("kpiFmt").textContent = doc.sourceExt;
+    $("kpiCh").textContent = doc.chapters.length + "개";
+    $("kpiChars").textContent = totalChars.toLocaleString() + "자";
+    $("kpiBm").textContent = state.bookmarks.length + "건";
+
+    var listEl = $("chapterList");
+    listEl.innerHTML = "";
+    doc.chapters.forEach(function(ch, idx) {
+      var row = document.createElement("div");
+      row.className = "ch-row" + (idx === state.chIdx ? " active" : "");
+      row.innerHTML = "<span>" + (idx + 1) + ". " + escHtml(ch.title) + "</span><small style='color:var(--muted);'>" + ch.lines.length + "줄</small>";
+      row.addEventListener("click", function() {
+        state.chIdx = idx;
+        renderAll();
+      });
+      listEl.appendChild(row);
+    });
+
+    var cur = doc.chapters[state.chIdx] || { title: "", lines: [] };
+    $("editChTitle").value = cur.title;
+    $("editChBody").value = cur.lines.join("\n");
+
+    var fmtFlag = (state.theme === "gonggong") ? "gonggong-pdf" : "all";
+    $("cliPreview").textContent =
+      'python "result\\doccraft_converter.py" \\\n' +
+      '  --input "' + doc.sourceFile + '" \\\n' +
+      '  --out-dir "result" \\\n' +
+      '  --format ' + fmtFlag + ' \\\n' +
+      '  --title "' + doc.title.replace(/"/g, "") + '" \\\n' +
+      '  --accept-legal-terms';
+  }
+
+  function renderAll() {
+    renderViewer();
+    renderCraftPanel();
+    updateExportButtons();
+  }
+
+  // =========================================================================
+  // PURE IN-BROWSER ZIP UNPACKER & PACKER (ZERO EXTERNAL CDN! ES2024)
+  // =========================================================================
+  async function inflateRawBytes(u8) {
+    var ds = new DecompressionStream("deflate-raw");
+    var writer = ds.writable.getWriter();
+    writer.write(u8);
+    writer.close();
+    var chunks = [];
+    var reader = ds.readable.getReader();
+    while (true) {
+      var res = await reader.read();
+      if (res.done) break;
+      chunks.push(res.value);
+    }
+    var len = chunks.reduce(function(a, b) { return a + b.length; }, 0);
+    var out = new Uint8Array(len);
+    var off = 0;
+    chunks.forEach(function(c) { out.set(c, off); off += c.length; });
+    return out;
+  }
+
+  async function unzipEntries(arrayBuffer) {
+    var u8 = new Uint8Array(arrayBuffer);
+    var dv = new DataView(arrayBuffer);
+    // Find EOCD
+    var eocd = -1;
+    for (var i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("유효한 ZIP 기반 문서가 아닙니다.");
+    var cdOffset = dv.getUint32(eocd + 16, true);
+    var cdCount = dv.getUint16(eocd + 10, true);
+    var pos = cdOffset;
+    var files = {};
+    var td = new TextDecoder("utf-8");
+    for (var c = 0; c < cdCount; c++) {
+      if (dv.getUint32(pos, true) !== 0x02014b50) break;
+      var flags = dv.getUint16(pos + 8, true);
+      if (flags & 0x1) throw new Error("DRM_BLOCKED: 암호가 설정된 ZIP 기반 문서입니다.");
+      var method = dv.getUint16(pos + 10, true);
+      var compSize = dv.getUint32(pos + 20, true);
+      var nameLen = dv.getUint16(pos + 28, true);
+      var extraLen = dv.getUint16(pos + 30, true);
+      var commLen = dv.getUint16(pos + 32, true);
+      var localOff = dv.getUint32(pos + 42, true);
+      var name = td.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+      pos += 46 + nameLen + extraLen + commLen;
+
+      var lNameLen = dv.getUint16(localOff + 26, true);
+      var lExtraLen = dv.getUint16(localOff + 28, true);
+      var dataStart = localOff + 30 + lNameLen + lExtraLen;
+      var compData = u8.subarray(dataStart, dataStart + compSize);
+      if (method === 0) files[name] = compData;
+      else if (method === 8) files[name] = await inflateRawBytes(compData);
+    }
+    return files;
+  }
+
+  // CRC32 + Uncompressed ZIP Builder (100% W3C EPUB3 & KS X 6101 HWPX compliant!)
+  var CRC_TABLE = (function() {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xffffffff;
+    for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function buildZipBlob(entries, mime) {
+    var te = new TextEncoder();
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+    entries.forEach(function(ent) {
+      var nameBytes = te.encode(ent.name);
+      var dataBytes = (ent.data instanceof Uint8Array) ? ent.data : te.encode(String(ent.data));
+      var crc = crc32(dataBytes);
+      var lh = new ArrayBuffer(30 + nameBytes.length);
+      var ldv = new DataView(lh);
+      ldv.setUint32(0, 0x04034b50, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 0x0800, true);
+      ldv.setUint16(8, 0, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, dataBytes.length, true);
+      ldv.setUint32(22, dataBytes.length, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+      localParts.push(new Uint8Array(lh), dataBytes);
+
+      var ch = new ArrayBuffer(46 + nameBytes.length);
+      var cdv = new DataView(ch);
+      cdv.setUint32(0, 0x02014b50, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0x0800, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, dataBytes.length, true);
+      cdv.setUint32(24, dataBytes.length, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+      centralParts.push(new Uint8Array(ch));
+      offset += 30 + nameBytes.length + dataBytes.length;
+    });
+    var cdSize = centralParts.reduce(function(a, b) { return a + b.length; }, 0);
+    var eocd = new ArrayBuffer(22);
+    var edv = new DataView(eocd);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, cdSize, true);
+    edv.setUint32(16, offset, true);
+    return new Blob(localParts.concat(centralParts, [new Uint8Array(eocd)]), { type: mime });
+  }
+
+  // =========================================================================
+  // 5-FORMAT IN-BROWSER FILE PARSER + STRICT DRM GUARD
+  // =========================================================================
+  async function handleFile(file) {
+    var name = file.name;
+    var ext = name.slice(name.lastIndexOf(".")).toLowerCase();
+    var buf = await file.arrayBuffer();
+    var u8 = new Uint8Array(buf);
+    var td = new TextDecoder("utf-8", { fatal: false });
+    var baseTitle = name.replace(/\.[^.]+$/, "");
+
+    // OLE2 magic check for encrypted OOXML
+    var isOle2 = (u8.length > 8 && u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0);
+
+    try {
+      var chapters = [];
+      if (ext === ".md" || ext === ".markdown" || ext === ".txt") {
+        var text = td.decode(u8);
+        var cur = { title: baseTitle, lines: [] };
+        text.split(/\r?\n/).forEach(function(ln) {
+          var s = ln.trim();
+          if (!s) return;
+          if (s.indexOf("# ") === 0) { baseTitle = s.slice(2).trim(); }
+          else if (s.indexOf("## ") === 0) {
+            if (cur.lines.length) chapters.push(cur);
+            cur = { title: s.slice(3).trim(), lines: [] };
+          } else { cur.lines.push(s); }
+        });
+        if (cur.lines.length || !chapters.length) chapters.push(cur);
+
+      } else if (ext === ".docx" || ext === ".pptx" || ext === ".hwpx") {
+        if (isOle2) throw new Error("DRM_BLOCKED: 암호화된 " + ext.toUpperCase() + " 문서(EncryptedPackage)입니다.");
+        var files = await unzipEntries(buf);
+        if (ext === ".hwpx" && files["META-INF/manifest.xml"]) {
+          var manTxt = td.decode(files["META-INF/manifest.xml"]);
+          if (manTxt.toLowerCase().indexOf("encryption-data") !== -1) throw new Error("DRM_BLOCKED: 암호화된 HWPX 문서입니다.");
+        }
+        var dp = new DOMParser();
+        if (ext === ".docx") {
+          var xdoc = dp.parseFromString(td.decode(files["word/document.xml"]), "application/xml");
+          var ps = xdoc.getElementsByTagName("*");
+          var curD = { title: baseTitle, lines: [] };
+          for (var i = 0; i < ps.length; i++) {
+            if (ps[i].localName === "p") {
+              var txt = (ps[i].textContent || "").trim();
+              if (txt) curD.lines.push(txt);
+            }
+          }
+          chapters.push(curD);
+        } else if (ext === ".pptx") {
+          var slideKeys = Object.keys(files).filter(function(k) { return /^ppt\/slides\/slide\d+\.xml$/.test(k); });
+          slideKeys.sort(function(a, b) {
+            return parseInt(a.match(/(\d+)\.xml$/)[1], 10) - parseInt(b.match(/(\d+)\.xml$/)[1], 10);
+          });
+          slideKeys.forEach(function(sk, idx) {
+            var sdoc = dp.parseFromString(td.decode(files[sk]), "application/xml");
+            var all = sdoc.getElementsByTagName("*");
+            var lines = [];
+            for (var j = 0; j < all.length; j++) {
+              if (all[j].localName === "p") {
+                var t = (all[j].textContent || "").trim();
+                if (t) lines.push(t);
+              }
+            }
+            if (lines.length) {
+              chapters.push({ title: "슬라이드 " + (idx + 1) + ". " + lines[0], lines: lines.slice(1).map(function(l) { return "- " + l; }) });
+            }
+          });
+        } else if (ext === ".hwpx") {
+          var secKeys = Object.keys(files).filter(function(k) { return /^Contents\/section\d+\.xml$/i.test(k); }).sort();
+          var curH = { title: baseTitle, lines: [] };
+          secKeys.forEach(function(sk) {
+            var hdoc = dp.parseFromString(td.decode(files[sk]), "application/xml");
+            var all = hdoc.getElementsByTagName("*");
+            for (var j = 0; j < all.length; j++) {
+              if (all[j].localName === "p") {
+                var t = (all[j].textContent || "").trim();
+                if (t) curH.lines.push(t);
+              }
+            }
+          });
+          chapters.push(curH);
+        }
+      } else if (ext === ".pdf") {
+        // Strict PDF /Encrypt DRM Detection
+        var latin = new TextDecoder("latin1").decode(u8);
+        if (/\/Encrypt\s+(\d+\s+\d+\s+R|<<)/.test(latin)) {
+          throw new Error("DRM_BLOCKED: 암호화 또는 복제방지(DRM)가 적용된 PDF는 저작권법 제104조의2 준수를 위해 변환을 원천 차단합니다.");
+        }
+        // Lightweight text extraction for uncompressed / literal PDF strings + local engine handoff notice
+        var extracted = [];
+        var matches = latin.match(/\(([^()\\]{4,180})\)\s*Tj/g) || [];
+        matches.slice(0, 120).forEach(function(m) {
+          var inner = m.slice(1, m.lastIndexOf(")")).trim();
+          if (inner && /[a-zA-Z0-9\uAC00-\uD7A3]/.test(inner)) extracted.push(inner);
+        });
+        if (!extracted.length) {
+          extracted = [
+            "## 비보호(DRM-Free) PDF 검증 통과 — 로컬 장인 Python 엔진 연계 권장",
+            "- 이 PDF 파일은 암호화/DRM이 없는 정상 문서로 확인되었습니다 (" + Math.round(u8.length / 1024) + " KB).",
+            "- 한글 압축 스트림/다단 레이아웃 PDF의 100% 무손실 텍스트·표 추출 및 AcroForm 동적 PDF 생성은 우측 Craft 패널의 4번 로컬 엔진 명령어(doccraft_converter.py)를 실행하시면 즉시 완성됩니다."
+          ];
+        }
+        chapters.push({ title: baseTitle + " (PDF)", lines: extracted });
+      } else if (ext === ".hwp") {
+        if (!isOle2) throw new Error("유효한 HWP5 바이너리 문서가 아닙니다.");
+        // Scan UTF-16LE readable Korean chunks cleanly
+        var u16 = new TextDecoder("utf-16le", { fatal: false }).decode(u8);
+        var koRuns = u16.match(/[\uAC00-\uD7A3a-zA-Z0-9 ,.?!:;()\-]{10,}/g) || [];
+        chapters.push({
+          title: baseTitle + " (HWP)",
+          lines: koRuns.length ? koRuns.slice(0, 80) : [
+            "## HWP5 문서 인식 완료 — 우측 로컬 엔진(doccraft_converter.py)으로 정밀 변환 가능",
+            "- HWPX 변환 및 공공한글 동적 PDF 생성을 위해 우측 4번 명령어를 실행하세요."
+          ]
+        });
+      } else {
+        throw new Error("지원하지 않는 확장자입니다: " + ext);
+      }
+
+      // Enforce KOGL Type 2, 3, 4 rejection before accepting document!
+      var fullScannedText = baseTitle + "\n" + chapters.map(function(c) { return c.title + "\n" + c.lines.join("\n"); }).join("\n");
+      var koglRes = scanKoglLicense(fullScannedText);
+      if (!koglRes.allowed) {
+        setDrmStatus("clean", "CLEAN (비보호)");
+        showKoglRejection(koglRes, name);
+        return;
+      }
+
+      state.doc = {
+        sourceExt: ext.slice(1).toUpperCase(),
+        sourceFile: name,
+        title: baseTitle,
+        author: $("metaAuthor").value || "작성자 (공식 ID: 01865657)",
+        agency: $("metaAgency").value || "TigerSYSTEM · DocCraft Studio",
+        docNo: $("metaDocNo").value || "DOCCRAFT-20261230-01",
+        chapters: chapters.length ? chapters : [{ title: baseTitle, lines: ["내용을 편집할 수 있습니다."] }]
+      };
+      state.chIdx = 0;
+      setDrmStatus("clean", "CLEAN (비보호 확인)");
+      setKoglAllowed(koglRes.label);
+      showToast("로컬 메모리 파싱 & 공공누리 검증 완료: " + name + " (" + state.doc.chapters.length + "개 챕터 · 서버 전송 0B)", false);
+      renderAll();
+    } catch (err) {
+      var msg = String(err && err.message ? err.message : err);
+      if (msg.indexOf("DRM_BLOCKED") !== -1) {
+        setDrmStatus("blocked", "DRM/암호화 차단됨");
+        showToast("⛔ " + msg.replace("DRM_BLOCKED:", "").trim(), true);
+      } else {
+        showToast("파일 처리 오류: " + msg, true);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 1-CLICK CLIENT-SIDE EXPORTERS (HTML / EPUB 3.0 / GONGGONG HWPX)
+  // =========================================================================
+  function triggerDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function exportStandaloneHtml() {
+    var doc = state.doc;
+    var isGov = (state.theme === "gonggong");
+    var dataStr = JSON.stringify(doc).replace(/<\/script>/gi, "<\\/script>");
+    var out = '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>' +
+      '<title>' + escHtml(doc.title) + '</title>' +
+      '<style>body{margin:0;background:' + (isGov ? '#DCE5F0' : '#E8E1D5') + ';font-family:"HCR Batang","Malgun Gothic",serif;color:#1C232B;}' +
+      '.bar{background:' + (isGov ? '#103A70' : '#14223B') + ';color:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C29848;font-family:"Malgun Gothic",sans-serif;}' +
+      '.wrap{max-width:820px;margin:20px auto;background:#fff;padding:34px 40px;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.15);line-height:1.78;}' +
+      'button{background:#C29848;color:#14223B;border:none;border-radius:5px;padding:6px 12px;font-weight:700;cursor:pointer;margin-left:6px;}' +
+      'h1{color:' + (isGov ? '#103A70' : '#14223B') + ';border-bottom:2px solid ' + (isGov ? '#103A70' : '#C29848') + ';padding-bottom:6px;font-size:20px;}' +
+      '.seal{margin-top:26px;padding-top:10px;border-top:1px dashed #94A3B8;font-size:11.5px;color:#64748B;font-family:"Malgun Gothic",sans-serif;}</style></head><body>' +
+      '<div class="bar"><strong>' + escHtml(doc.title) + '</strong><div><button id="p">◀ 이전</button><button id="n">다음 ▶</button><button id="pr">인쇄/PDF</button></div></div>' +
+      '<main class="wrap" id="app"></main>' +
+      '<script>var D=' + dataStr + ',i=0;function r(){var c=D.chapters[i];var h="<h1>"+c.title+"</h1>";c.lines.forEach(function(l){h+="<p>"+l.replace(/</g,"&lt;")+"</p>";});h+="<div class=seal>사적 이용·정당 권한 전용 (무단 판매·재배포 금지) · "+(i+1)+" / "+D.chapters.length+"</div>";document.getElementById("app").innerHTML=h;}document.getElementById("p").onclick=function(){if(i>0){i--;r();}};document.getElementById("n").onclick=function(){if(i<D.chapters.length-1){i++;r();}};document.getElementById("pr").onclick=function(){window.print();};r();<\/script></body></html>';
+    triggerDownload(new Blob([out], { type: "text/html;charset=utf-8" }), doc.title.replace(/[\\/:*?"<>|]/g, "_") + "_전자책.html");
+    showToast("동적 전자책 HTML 생성·다운로드 완료 (외부 CDN 0건 · 서버 전송 0B)", false);
+  }
+
+  function exportEpub3() {
+    var doc = state.doc;
+    var entries = [
+      { name: "mimetype", data: "application/epub+zip" },
+      { name: "META-INF/container.xml", data: '<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' }
+    ];
+    var navLis = "", ncxPts = "", man = '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>', spn = "";
+    doc.chapters.forEach(function(ch, idx) {
+      var fn = "ch" + (idx + 1) + ".xhtml";
+      navLis += '<li><a href="' + fn + '">' + escHtml(ch.title) + '</a></li>';
+      ncxPts += '<navPoint id="n' + (idx + 1) + '" playOrder="' + (idx + 1) + '"><navLabel><text>' + escHtml(ch.title) + '</text></navLabel><content src="' + fn + '"/></navPoint>';
+      man += '<item id="c' + (idx + 1) + '" href="' + fn + '" media-type="application/xhtml+xml"/>';
+      spn += '<itemref idref="c' + (idx + 1) + '"/>';
+      var body = '<h2>' + escHtml(ch.title) + '</h2>' + ch.lines.map(function(l) { return '<p>' + escHtml(l) + '</p>'; }).join("");
+      entries.push({ name: "OEBPS/" + fn, data: '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" lang="ko"><head><meta charset="utf-8"/><title>' + escHtml(ch.title) + '</title></head><body>' + body + '<hr/><p style="font-size:0.8em;color:#666;">사적 이용 전용 · 무단 판매/재배포 금지 (DocCraft Studio)</p></body></html>' });
+    });
+    entries.push({ name: "OEBPS/nav.xhtml", data: '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ko"><head><meta charset="utf-8"/><title>목차</title></head><body><nav epub:type="toc" id="toc"><h1>목차</h1><ol>' + navLis + '</ol></nav></body></html>' });
+    entries.push({ name: "OEBPS/toc.ncx", data: '<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="urn:doccraft:local"/></head><docTitle><text>' + escHtml(doc.title) + '</text></docTitle><navMap>' + ncxPts + '</navMap></ncx>' });
+    entries.push({ name: "OEBPS/content.opf", data: '<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="ko"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">urn:doccraft:local</dc:identifier><dc:title>' + escHtml(doc.title) + '</dc:title><dc:creator>' + escHtml(doc.author) + '</dc:creator><dc:language>ko</dc:language><meta property="dcterms:modified">2026-12-30T01:35:00Z</meta></metadata><manifest>' + man + '</manifest><spine toc="ncx">' + spn + '</spine></package>' });
+    triggerDownload(buildZipBlob(entries, "application/epub+zip"), doc.title.replace(/[\\/:*?"<>|]/g, "_") + ".epub");
+    showToast("표준 EPUB 3.0 (.epub) 브라우저 로컬 생성 완료!", false);
+  }
+
+  function exportGonggongHwpx() {
+    var doc = state.doc;
+    var roman = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ", "Ⅸ", "Ⅹ"];
+    var pXml = [];
+    var pid = 100;
+    function addP(t, cp) {
+      pid++;
+      pXml.push('<hp:p id="' + pid + '" paraPrIDRef="0" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="' + cp + '"><hp:t>' + escHtml(t) + '</hp:t></hp:run></hp:p>');
+    }
+    addP("[대한민국 행정표준 공공한글 보고서] " + doc.title, 2);
+    addP("문서번호: " + doc.docNo + "  |  작성기관: " + doc.agency + "  |  작성자: " + doc.author, 0);
+    addP("", 0);
+    doc.chapters.forEach(function(ch, idx) {
+      var ttl = /^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]/.test(ch.title) ? ch.title : (roman[idx % roman.length] + ". " + ch.title.replace(/^\d+\.\s*/, ""));
+      addP(ttl, 2);
+      var bi = 0;
+      ch.lines.forEach(function(l) {
+        var s = l.trim();
+        if (!s) return;
+        if (s.indexOf("## ") === 0) { addP("  □ " + s.slice(3), 1); bi = 0; }
+        else if (s.indexOf("- ") === 0) { addP("    " + (bi % 2 === 0 ? "○ " : "― ") + s.slice(2), 0); bi++; }
+        else if (s.indexOf("> ") === 0) { addP("    ※ " + s.slice(2), 0); }
+        else { addP("    ○ " + s, 0); }
+      });
+      addP("", 0);
+    });
+    addP("※ 사적 이용·정당 권한 전용 (무단 판매·재배포 금지 · 로컬 변환 · 공식 ID: 01865657)", 0);
+
+    var entries = [
+      { name: "mimetype", data: "application/hwp+zip" },
+      { name: "version.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="1" buildNumber="0" os="1" xmlVersion="1.5" application="DocCraft Studio" appVersion="1.0.0"/>' },
+      { name: "META-INF/container.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/></ocf:rootfiles></ocf:container>' },
+      { name: "META-INF/manifest.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>' },
+      { name: "Contents/content.hpf", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><opf:package xmlns:opf="http://www.idpf.org/2007/opf/"><opf:metadata><opf:title>' + escHtml(doc.title) + '</opf:title><opf:language>ko</opf:language></opf:metadata><opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/><opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>' },
+      { name: "Contents/header.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hh:head xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" version="1.5" secCnt="1"><hh:refList><hh:fontfaces itemCnt="1"><hh:fontface lang="HANGUL" fontCnt="2"><hh:font id="0" face="함초롬바탕" type="TTF" isEmbedded="0"/><hh:font id="1" face="맑은 고딕" type="TTF" isEmbedded="0"/></hh:fontface></hh:fontfaces><hh:charProperties itemCnt="3"><hh:charPr id="0" height="1050" textColor="#111111"/><hh:charPr id="1" height="1100" textColor="#103A70"><hh:bold/></hh:charPr><hh:charPr id="2" height="1300" textColor="#103A70"><hh:bold/></hh:charPr></hh:charProperties><hh:paraProperties itemCnt="1"><hh:paraPr id="0"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hh:paraPr></hh:paraProperties></hh:refList></hh:head>' },
+      { name: "Contents/section0.xml", data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><hs:sec xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph">' + pXml.join("") + '</hs:sec>' }
+    ];
+    triggerDownload(buildZipBlob(entries, "application/hwp+zip"), doc.title.replace(/[\\/:*?"<>|]/g, "_") + "_공공한글.hwpx");
+    showToast("대한민국 행정표준 공공한글 (.hwpx) 브라우저 로컬 생성 완료!", false);
+  }
+
+  // =========================================================================
+  // EVENT BINDINGS
+  // =========================================================================
+  // Policy Standard Review & Approval Modal Logic
+  function syncApprovalUi(approvedAt) {
+    var stamp = $("approvalStamp");
+    var coverBtn = $("btnOpenPolicyCover");
+    if (state.consent) {
+      stamp.className = "approval-stamp approved";
+      stamp.textContent = "✓ 승인 완료" + (approvedAt ? (" (" + approvedAt + ")") : "");
+      coverBtn.textContent = "기준서 다시 보기";
+    } else {
+      stamp.className = "approval-stamp";
+      stamp.textContent = "미승인";
+      coverBtn.textContent = "기준 확인 및 승인";
+    }
+  }
+
+  function updatePledgeBtn() {
+    var allOk = $("plg1").checked && $("plg2").checked && $("plg3").checked;
+    $("btnApprovePolicy").disabled = !allOk;
+  }
+
+  function openPolicyModal() {
+    $("plg1").checked = state.consent;
+    $("plg2").checked = state.consent;
+    $("plg3").checked = state.consent;
+    updatePledgeBtn();
+    $("policyModal").classList.add("open");
+  }
+
+  function closePolicyModal() {
+    $("policyModal").classList.remove("open");
+  }
+
+  $("btnOpenPolicyCover").addEventListener("click", openPolicyModal);
+  $("btnClosePolicyX").addEventListener("click", closePolicyModal);
+  $("btnCancelPolicy").addEventListener("click", closePolicyModal);
+  ["plg1", "plg2", "plg3"].forEach(function(id) {
+    $(id).addEventListener("change", updatePledgeBtn);
+  });
+  $("btnPledgeAll").addEventListener("click", function() {
+    $("plg1").checked = true;
+    $("plg2").checked = true;
+    $("plg3").checked = true;
+    updatePledgeBtn();
+  });
+  $("btnApprovePolicy").addEventListener("click", function() {
+    var nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    state.consent = true;
+    $("chkLegalConsent").checked = true;
+    try {
+      localStorage.setItem("doccraft_policy_approved_v1", JSON.stringify({ approved: true, at: nowStr, id: "01865657" }));
+    } catch (e) {}
+    syncApprovalUi(nowStr);
+    closePolicyModal();
+    updateExportButtons();
+    renderViewer();
+    showToast("✓ 합법 문서 변환·이용 명확 기준서 확인 및 승인 완료 (" + nowStr + ") — 이제 4종 출고가 활성화됩니다.", false);
+  });
+
+  $("chkLegalConsent").addEventListener("change", function(ev) {
+    if (ev.target.checked) {
+      // Prompt user to confirm via official standards modal if approving directly
+      state.consent = true;
+      syncApprovalUi(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    } else {
+      state.consent = false;
+      syncApprovalUi("");
+    }
+    updateExportButtons();
+    renderViewer();
+  });
+
+  $("btnPickFile").addEventListener("click", function(ev) { ev.stopPropagation(); $("fileInput").click(); });
+  $("dropZone").addEventListener("click", function(ev) {
+    if (ev.target.tagName !== "BUTTON") $("fileInput").click();
+  });
+  $("fileInput").addEventListener("change", function(ev) {
+    if (ev.target.files && ev.target.files[0]) handleFile(ev.target.files[0]);
+  });
+  $("dropZone").addEventListener("dragover", function(ev) { ev.preventDefault(); $("dropZone").classList.add("dragover"); });
+  $("dropZone").addEventListener("dragleave", function() { $("dropZone").classList.remove("dragover"); });
+  $("dropZone").addEventListener("drop", function(ev) {
+    ev.preventDefault();
+    $("dropZone").classList.remove("dragover");
+    if (ev.dataTransfer.files && ev.dataTransfer.files[0]) handleFile(ev.dataTransfer.files[0]);
+  });
+
+  $("btnSampleEditorial").addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    state.doc = JSON.parse(JSON.stringify(SAMPLE_EDITORIAL));
+    state.chIdx = 0;
+    state.theme = "sepia";
+    $("selTheme").value = "sepia";
+    document.documentElement.setAttribute("data-viewer-theme", "sepia");
+    setDrmStatus("clean", "CLEAN (샘플 검증)");
+    setKoglAllowed("CLEAN (2·3·4유형 없음)");
+    renderAll();
+  });
+
+  $("btnSampleGov").addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    state.doc = JSON.parse(JSON.stringify(SAMPLE_GOV));
+    state.chIdx = 0;
+    state.theme = "gonggong";
+    $("selTheme").value = "gonggong";
+    document.documentElement.setAttribute("data-viewer-theme", "gonggong");
+    setDrmStatus("clean", "CLEAN (공공한글)");
+    setKoglAllowed("제1유형 (출처표시 · 허용)");
+    renderAll();
+  });
+
+  $("btnTestKogl4").addEventListener("click", function(ev) {
+    ev.stopPropagation();
+    var res = scanKoglLicense("본 저작물은 공공누리 제4유형(출처표시 + 상업적 이용 금지 + 변경 금지) 조건에 따라 이용할 수 있습니다.");
+    setDrmStatus("clean", "CLEAN (비보호)");
+    showKoglRejection(res, "sample_restricted_kogl_type4.pdf");
+  });
+
+  function closeKoglModal() { $("koglModal").classList.remove("open"); }
+  $("btnCloseKoglX").addEventListener("click", closeKoglModal);
+  $("btnCloseKoglOk").addEventListener("click", closeKoglModal);
+  $("btnKoglRestore").addEventListener("click", function() {
+    closeKoglModal();
+    $("btnSampleGov").click();
+  });
+
+  $("selTheme").addEventListener("change", function(ev) {
+    state.theme = ev.target.value;
+    document.documentElement.setAttribute("data-viewer-theme", state.theme);
+    renderAll();
+  });
+  $("btnToggleSpread").addEventListener("click", function() {
+    state.spread = !state.spread;
+    document.documentElement.setAttribute("data-viewer-layout", state.spread ? "spread" : "single");
+    $("btnToggleSpread").textContent = state.spread ? "양면 펼침" : "단면 보기";
+  });
+  $("btnFontMinus").addEventListener("click", function() {
+    state.fontSize = Math.max(11, state.fontSize - 1);
+    document.documentElement.style.setProperty("--v-size", state.fontSize + "px");
+  });
+  $("btnFontPlus").addEventListener("click", function() {
+    state.fontSize = Math.min(20, state.fontSize + 1);
+    document.documentElement.style.setProperty("--v-size", state.fontSize + "px");
+  });
+
+  function togglePanelFs(el, btn) {
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+    setTimeout(function() {
+      btn.textContent = (document.fullscreenElement === el) ? "🗗 원래대로" : "⛶ 전체화면";
+    }, 120);
+  }
+  $("btnFsDirect").addEventListener("click", function() { togglePanelFs($("panelDirect"), $("btnFsDirect")); });
+  $("btnFsCraft").addEventListener("click", function() { togglePanelFs($("panelCraft"), $("btnFsCraft")); });
+  document.addEventListener("fullscreenchange", function() {
+    $("btnFsDirect").textContent = (document.fullscreenElement === $("panelDirect")) ? "🗗 원래대로" : "⛶ 전체화면";
+    $("btnFsCraft").textContent = (document.fullscreenElement === $("panelCraft")) ? "🗗 원래대로" : "⛶ 전체화면";
+  });
+
+  $("btnChPrev").addEventListener("click", function() { if (state.chIdx > 0) { state.chIdx--; renderAll(); } });
+  $("btnChNext").addEventListener("click", function() { if (state.chIdx < state.doc.chapters.length - 1) { state.chIdx++; renderAll(); } });
+  $("btnBmToggle").addEventListener("click", function() {
+    var pos = state.bookmarks.indexOf(state.chIdx);
+    if (pos === -1) state.bookmarks.push(state.chIdx);
+    else state.bookmarks.splice(pos, 1);
+    renderAll();
+  });
+  $("searchInput").addEventListener("input", function(ev) {
+    state.searchQuery = ev.target.value;
+    renderViewer();
+  });
+
+  // Craft live editors
+  $("metaTitle").addEventListener("input", function(ev) { state.doc.title = ev.target.value; renderViewer(); renderCraftPanel(); });
+  $("metaAuthor").addEventListener("input", function(ev) { state.doc.author = ev.target.value; renderViewer(); });
+  $("metaAgency").addEventListener("input", function(ev) { state.doc.agency = ev.target.value; renderViewer(); });
+  $("metaDocNo").addEventListener("input", function(ev) { state.doc.docNo = ev.target.value; renderViewer(); });
+  $("editChTitle").addEventListener("input", function(ev) {
+    if (state.doc.chapters[state.chIdx]) { state.doc.chapters[state.chIdx].title = ev.target.value; renderViewer(); }
+  });
+  $("editChBody").addEventListener("input", function(ev) {
+    if (state.doc.chapters[state.chIdx]) { state.doc.chapters[state.chIdx].lines = ev.target.value.split(/\r?\n/); renderViewer(); }
+  });
+  $("btnAddChapter").addEventListener("click", function() {
+    var n = state.doc.chapters.length + 1;
+    state.doc.chapters.push({ title: "신규 챕터 " + n, lines: ["## 소제목", "- 새 항목을 입력하세요."] });
+    state.chIdx = state.doc.chapters.length - 1;
+    renderAll();
+  });
+
+  $("btnDlHtml").addEventListener("click", exportStandaloneHtml);
+  $("btnDlEpub").addEventListener("click", exportEpub3);
+  $("btnDlHwpx").addEventListener("click", exportGonggongHwpx);
+  $("btnPrintPdf").addEventListener("click", function() { window.print(); });
+  $("btnCopyCli").addEventListener("click", function() {
+    if (navigator.clipboard) navigator.clipboard.writeText($("cliPreview").textContent);
+    showToast("로컬 장인 동적 PDF·HWPX 변환 명령어가 클립보드에 복사되었습니다.", false);
+  });
+
+  document.addEventListener("keydown", function(ev) {
+    if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
+    if (ev.key === "ArrowRight" && state.chIdx < state.doc.chapters.length - 1) { state.chIdx++; renderAll(); }
+    else if (ev.key === "ArrowLeft" && state.chIdx > 0) { state.chIdx--; renderAll(); }
+  });
+
+  setDrmStatus("clean", "CLEAN (샘플 검증)");
+  setKoglAllowed("CLEAN (2·3·4유형 없음)");
+  renderAll();
+})();
+</script>
+</body>
+</html>
